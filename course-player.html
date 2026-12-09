@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Player — CertifyPro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="container navbar">
+      <a href="index.html" class="logo">CertifyPro</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="courses.html">Courses</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="certificates.html">Certificates</a></li>
+        <li><a href="login.html" id="nav-user-link">Sign In</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="margin-bottom: 1rem;">
+      <a href="dashboard.html" style="color: var(--primary); font-weight: 600;">← Back to Dashboard</a>
+    </div>
+
+    <div class="card" id="player-container">
+      <span class="card-tag" id="course-category">Category</span>
+      <h1 class="section-title" id="course-title">Course Title</h1>
+      <p id="course-desc" style="margin-top: 0.5rem;"></p>
+
+      <div class="progress-wrapper">
+        <div class="progress-label">
+          <span>Course Completion Progress</span>
+          <strong id="progress-text">0%</strong>
+        </div>
+        <progress id="progress-bar" value="0" max="100"></progress>
+      </div>
+
+      <h3 style="margin-top: 1.5rem;">Course Modules (Check off each module as you complete it)</h3>
+      <ul class="lesson-list" id="lesson-list"></ul>
+
+      <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem;">
+        <button id="claim-cert-btn" class="btn btn-success" disabled>Complete All Modules to Unlock Certificate</button>
+        <a href="dashboard.html" class="btn btn-outline">Save & Return to Dashboard</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 CertifyPro Learning Platform</span>
+      <div class="footer-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="certificates.html">Certificates</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const courseId = params.get("course") || "web-dev-101";
+    const course = getCourseById(courseId);
+
+    if (!course) {
+      document.getElementById("player-container").innerHTML = `<p>Course not found. <a href="courses.html">Return to Courses</a></p>`;
+    } else {
+      // Auto-enroll if user navigated directly
+      const state = getState();
+      if (!state.enrollments[courseId]) {
+        state.enrollments[courseId] = { completedLessons: [], certificateId: null, completedDate: null };
+        saveState(state);
+      }
+
+      document.getElementById("course-category").textContent = course.category;
+      document.getElementById("course-title").textContent = course.title;
+      document.getElementById("course-desc").textContent = course.description;
+
+      const lessonList = document.getElementById("lesson-list");
+      const progressBar = document.getElementById("progress-bar");
+      const progressText = document.getElementById("progress-text");
+      const claimBtn = document.getElementById("claim-cert-btn");
+
+      function updateUI() {
+        const currentState = getState();
+        const enrollment = currentState.enrollments[courseId];
+        const percent = getProgressPercent(courseId);
+
+        progressBar.value = percent;
+        progressText.textContent = `${percent}%`;
+
+        if (percent === 100) {
+          claimBtn.disabled = false;
+          claimBtn.textContent = enrollment.certificateId
+            ? "View Earned Certificate →"
+            : "Claim Your Certificate Now →";
+        } else {
+          claimBtn.disabled = true;
+          claimBtn.textContent = `Complete All Modules (${percent}% Done)`;
+        }
+      }
+
+      course.lessons.forEach((lessonTitle, index) => {
+        const li = document.createElement("li");
+        li.className = "lesson-item";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.id = `lesson-${index}`;
+        checkbox.checked = getState().enrollments[courseId].completedLessons.includes(index);
+
+        checkbox.addEventListener("change", () => {
+          const s = getState();
+          const list = s.enrollments[courseId].completedLessons;
+          if (checkbox.checked && !list.includes(index)) {
+            list.push(index);
+          } else if (!checkbox.checked) {
+            s.enrollments[courseId].completedLessons = list.filter(i => i !== index);
+          }
+          saveState(s);
+          updateUI();
+        });
+
+        const label = document.createElement("label");
+        label.htmlFor = `lesson-${index}`;
+        label.style.cursor = "pointer";
+        label.style.flex = "1";
+        label.textContent = lessonTitle;
+
+        li.appendChild(checkbox);
+        li.appendChild(label);
+        lessonList.appendChild(li);
+      });
+
+      claimBtn.addEventListener("click", () => {
+        const s = getState();
+        const enrollment = s.enrollments[courseId];
+        if (!enrollment.certificateId) {
+          const randomNum = Math.floor(100000 + Math.random() * 900000);
+          enrollment.certificateId = `CERT-${randomNum}`;
+          enrollment.completedDate = new Date().toLocaleDateString("en-US", {
+            year: "numeric", month: "short", day: "numeric"
+          });
+          saveState(s);
+        }
+        window.location.href = `certificates.html?id=${enrollment.certificateId}`;
+      });
+
+      updateUI();
+    }
+  </script>
+</body>
+</html>

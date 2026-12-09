@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Catalog — CertifyPro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="container navbar">
+      <a href="index.html" class="logo">CertifyPro</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="courses.html" class="active">Courses</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="certificates.html">Certificates</a></li>
+        <li><a href="login.html" id="nav-user-link">Sign In</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-header">
+      <h1 class="section-title">All Certification Courses</h1>
+      <a href="dashboard.html" class="btn btn-outline btn-sm">My Dashboard</a>
+    </div>
+
+    <div class="filter-bar">
+      <input type="text" id="search-input" placeholder="Search courses by title or keyword...">
+      <select id="category-select">
+        <option value="all">All Categories</option>
+        <option value="Web Development">Web Development</option>
+        <option value="Data Science">Data Science</option>
+        <option value="Design">Design</option>
+        <option value="Cloud & IT">Cloud & IT</option>
+      </select>
+    </div>
+
+    <div class="grid-3" id="catalog-grid"></div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 CertifyPro Learning Platform</span>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="certificates.html">Certificates</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const grid = document.getElementById("catalog-grid");
+    const searchInput = document.getElementById("search-input");
+    const categorySelect = document.getElementById("category-select");
+
+    function renderCatalog() {
+      const state = getState();
+      const query = searchInput.value.toLowerCase();
+      const category = categorySelect.value;
+      grid.innerHTML = "";
+
+      const filtered = COURSES.filter(c => {
+        const matchesQuery = c.title.toLowerCase().includes(query) || c.description.toLowerCase().includes(query);
+        const matchesCategory = category === "all" || c.category === category;
+        return matchesQuery && matchesCategory;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p>No courses matched your filter criteria.</p>`;
+        return;
+      }
+
+      filtered.forEach(course => {
+        const isEnrolled = Boolean(state.enrollments[course.id]);
+        const progress = getProgressPercent(course.id);
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <span class="card-tag">${course.category}</span>
+            <h3>${course.title}</h3>
+            <p>${course.description}</p>
+          </div>
+          <div>
+            <div class="card-meta">${course.instructor} • ${course.lessons.length} Modules • ${course.duration}</div>
+            ${isEnrolled ? `<p style="font-size:0.85rem; color:#0056D2; margin-bottom:0.6rem;">Enrolled (${progress}% complete)</p>` : ""}
+            <button class="btn ${isEnrolled ? 'btn-outline' : 'btn-primary'}" style="width:100%;" onclick="enrollInCourse('${course.id}')">
+              ${isEnrolled ? 'Continue Course' : 'Enroll Now'}
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", renderCatalog);
+    categorySelect.addEventListener("change", renderCatalog);
+    renderCatalog();
+  </script>
+</body>
+</html>

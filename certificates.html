@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificates & Verification — CertifyPro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="container navbar">
+      <a href="index.html" class="logo">CertifyPro</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="courses.html">Courses</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="certificates.html" class="active">Certificates</a></li>
+        <li><a href="login.html" id="nav-user-link">Sign In</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Certificate Preview Section -->
+    <div id="certificate-preview-section"></div>
+
+    <!-- Verification Lookup -->
+    <section class="card no-print" style="max-width: 750px; margin: 2rem auto;">
+      <h2 class="section-title" style="margin-bottom: 0.5rem;">Verify a Certificate ID</h2>
+      <p style="color: var(--muted); margin-bottom: 1rem;">Enter any CertifyPro credential ID to verify its authenticity.</p>
+      <form id="verify-form" class="filter-bar" style="margin-bottom: 0;">
+        <input type="text" id="verify-input" placeholder="e.g. CERT-482910" required>
+        <button type="submit" class="btn btn-primary">Verify Credential</button>
+      </form>
+      <div id="verify-result" style="margin-top: 1rem;"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 CertifyPro Learning Platform</span>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="courses.html">Courses</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const state = getState();
+    const params = new URLSearchParams(window.location.search);
+    const requestedId = params.get("id");
+    const previewContainer = document.getElementById("certificate-preview-section");
+
+    // Gather all earned certificates
+    const earnedCerts = [];
+    Object.keys(state.enrollments).forEach(courseId => {
+      const enr = state.enrollments[courseId];
+      if (enr.certificateId) {
+        const course = getCourseById(courseId);
+        earnedCerts.push({
+          id: enr.certificateId,
+          date: enr.completedDate,
+          courseTitle: course ? course.title : courseId,
+          instructor: course ? course.instructor : "CertifyPro Faculty"
+        });
+      }
+    });
+
+    const activeCert = earnedCerts.find(c => c.id === requestedId) || earnedCerts[0];
+
+    if (activeCert) {
+      previewContainer.innerHTML = `
+        <div class="certificate-box">
+          <p style="text-transform:uppercase; letter-spacing:2px; font-size:0.8rem; color:var(--muted);">Official Certificate of Completion</p>
+          <h2>CertifyPro Academy</h2>
+          <p style="margin-top:1rem;">This certifies that</p>
+          <div class="certificate-name">${state.user.name}</div>
+          <p>has successfully completed all requirements for</p>
+          <h3 style="font-size:1.35rem; margin:0.75rem 0;">${activeCert.courseTitle}</h3>
+          <p style="font-size:0.9rem; color:var(--muted); margin-top:1.5rem;">
+            Issued on ${activeCert.date} • Credential ID: <strong>${activeCert.id}</strong>
+          </p>
+          <div class="no-print" style="margin-top:1.5rem; display:flex; justify-content:center; gap:0.75rem;">
+            <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+            <a href="dashboard.html" class="btn btn-outline">Back to Dashboard</a>
+          </div>
+        </div>
+      `;
+    } else {
+      previewContainer.innerHTML = `
+        <div class="card" style="max-width:750px; margin:0 auto; text-align:center;">
+          <h2>No Certificates Earned Yet</h2>
+          <p>Complete all modules in any enrolled course to unlock your official certificate.</p>
+          <a href="dashboard.html" class="btn btn-primary" style="width:fit-content; margin:0 auto;">Go to Dashboard</a>
+        </div>
+      `;
+    }
+
+    // Verification Lookup Form
+    document.getElementById("verify-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inputId = document.getElementById("verify-input").value.trim().toUpperCase();
+      const found = earnedCerts.find(c => c.id.toUpperCase() === inputId);
+      const resultBox = document.getElementById("verify-result");
+
+      if (found) {
+        resultBox.innerHTML = `
+          <div class="alert" style="background:#ECFDF5; border-color:#A7F3D0; color:#065F46;">
+            <strong>Valid Credential:</strong> Issued to <strong>${state.user.name}</strong> for <em>${found.courseTitle}</em> on ${found.date}.
+          </div>
+        `;
+      } else {
+        resultBox.innerHTML = `
+          <div class="alert" style="background:#FEF2F2; border-color:#FECACA; color:#991B1B;">
+            No certificate record found for ID <strong>${inputId}</strong>.
+          </div>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>

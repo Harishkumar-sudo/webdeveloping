@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard — CertifyPro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="container navbar">
+      <a href="index.html" class="logo">CertifyPro</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="courses.html">Courses</a></li>
+        <li><a href="dashboard.html" class="active">Dashboard</a></li>
+        <li><a href="certificates.html">Certificates</a></li>
+        <li><a href="login.html" id="nav-user-link">Sign In</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title" id="welcome-heading">Welcome back!</h1>
+        <p style="color: var(--muted); font-size: 0.95rem;">Track your active courses and earned certifications.</p>
+      </div>
+      <a href="courses.html" class="btn btn-primary">+ Browse New Courses</a>
+    </div>
+
+    <!-- Summary Stats -->
+    <section class="stats-grid">
+      <div class="stat-box">
+        <span>Enrolled Courses</span>
+        <strong id="stat-enrolled">0</strong>
+      </div>
+      <div class="stat-box">
+        <span>In Progress</span>
+        <strong id="stat-progress">0</strong>
+      </div>
+      <div class="stat-box">
+        <span>Certificates Earned</span>
+        <strong id="stat-certs">0</strong>
+      </div>
+    </section>
+
+    <!-- My Courses -->
+    <section style="margin-bottom: 2.5rem;">
+      <h2 class="section-title" style="margin-bottom: 1rem;">My Enrolled Courses</h2>
+      <div class="grid-3" id="enrolled-courses-grid"></div>
+    </section>
+
+    <!-- Earned Certificates Table -->
+    <section>
+      <h2 class="section-title">Earned Certificates</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Certificate ID</th>
+              <th>Course Name</th>
+              <th>Completion Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="cert-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 CertifyPro Learning Platform</span>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="courses.html">Courses</a>
+        <a href="certificates.html">Certificates</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const state = getState();
+    document.getElementById("welcome-heading").textContent = `Welcome back, ${state.user.name}`;
+
+    const enrolledIds = Object.keys(state.enrollments);
+    let inProgressCount = 0;
+    let certCount = 0;
+
+    const coursesGrid = document.getElementById("enrolled-courses-grid");
+    const certTableBody = document.getElementById("cert-table-body");
+
+    if (enrolledIds.length === 0) {
+      coursesGrid.innerHTML = `
+        <div class="card">
+          <h3>No Courses Yet</h3>
+          <p>You haven't enrolled in any courses yet. Explore our catalog to begin.</p>
+          <a href="courses.html" class="btn btn-primary">Browse Courses</a>
+        </div>
+      `;
+    } else {
+      enrolledIds.forEach(courseId => {
+        const course = getCourseById(courseId);
+        const enrollment = state.enrollments[courseId];
+        if (!course) return;
+
+        const percent = getProgressPercent(courseId);
+        if (enrollment.certificateId) {
+          certCount++;
+        } else {
+          inProgressCount++;
+        }
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <span class="card-tag">${course.category}</span>
+            <h3>${course.title}</h3>
+            <div class="progress-wrapper">
+              <div class="progress-label">
+                <span>${enrollment.completedLessons.length} of ${course.lessons.length} modules</span>
+                <strong>${percent}%</strong>
+              </div>
+              <progress value="${percent}" max="100"></progress>
+            </div>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <a href="course-player.html?course=${course.id}" class="btn btn-primary btn-sm" style="flex:1;">
+              ${percent === 100 ? 'Review Course' : 'Resume Course'}
+            </a>
+            ${enrollment.certificateId ? `<a href="certificates.html?id=${enrollment.certificateId}" class="btn btn-outline btn-sm">Certificate</a>` : ''}
+          </div>
+        `;
+        coursesGrid.appendChild(card);
+
+        if (enrollment.certificateId) {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td><strong>${enrollment.certificateId}</strong></td>
+            <td>${course.title}</td>
+            <td>${enrollment.completedDate}</td>
+            <td><a href="certificates.html?id=${enrollment.certificateId}" class="btn btn-outline btn-sm">View Certificate</a></td>
+          `;
+          certTableBody.appendChild(row);
+        }
+      });
+    }
+
+    if (certCount === 0) {
+      certTableBody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Complete 100% of any enrolled course to earn your first certificate.</td></tr>`;
+    }
+
+    document.getElementById("stat-enrolled").textContent = enrolledIds.length;
+    document.getElementById("stat-progress").textContent = inProgressCount;
+    document.getElementById("stat-certs").textContent = certCount;
+  </script>
+</body>
+</html>

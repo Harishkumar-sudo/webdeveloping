@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learner Account — CertifyPro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="container navbar">
+      <a href="index.html" class="logo">CertifyPro</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="courses.html">Courses</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="certificates.html">Certificates</a></li>
+        <li><a href="login.html" class="active" id="nav-user-link">Sign In</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="auth-box">
+      <h1 class="section-title" style="margin-bottom: 0.4rem;">Learner Account</h1>
+      <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 1.25rem;">
+        Update your name below—it will appear on your dashboard and generated certificates.
+      </p>
+
+      <div id="status-msg" class="alert" style="display:none;"></div>
+
+      <form id="profile-form">
+        <div class="form-group">
+          <label for="user-name">Full Name (Printed on Certificates)</label>
+          <input type="text" id="user-name" required>
+        </div>
+        <div class="form-group">
+          <label for="user-email">Email Address</label>
+          <input type="email" id="user-email" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save & Go to Dashboard</button>
+      </form>
+
+      <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid var(--border);">
+
+      <button id="reset-demo-btn" class="btn btn-outline" style="width:100%;">Reset Demo Progress</button>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 CertifyPro Learning Platform</span>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const state = getState();
+    const nameInput = document.getElementById("user-name");
+    const emailInput = document.getElementById("user-email");
+
+    nameInput.value = state.user.name;
+    emailInput.value = state.user.email;
+
+    document.getElementById("profile-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const s = getState();
+      s.user.name = nameInput.value.trim();
+      s.user.email = emailInput.value.trim();
+      s.user.loggedIn = true;
+      saveState(s);
+      window.location.href = "dashboard.html";
+    });
+
+    document.getElementById("reset-demo-btn").addEventListener("click", () => {
+      localStorage.removeItem("certifypro_state");
+      window.location.href = "dashboard.html";
+    });
+  </script>
+</body>
+</html>
