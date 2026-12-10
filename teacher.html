@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Studio — CertifyPro</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container navbar">
+      <a href="index.html" class="logo">CertifyPro</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="courses.html">Courses</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="certificates.html">Certificates</a></li>
+        <li><a href="login.html" id="nav-user-link">Sign In</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">Teacher Studio</h1>
+        <p style="color: var(--muted);">Create a course, add modules, and attach a YouTube video to each one.</p>
+      </div>
+    </div>
+
+    <section class="card" style="margin-bottom:2rem;">
+      <form id="course-form">
+        <div class="form-row">
+          <div class="form-group"><label for="c-title">Course title</label><input id="c-title" required maxlength="80"></div>
+          <div class="form-group"><label for="c-instructor">Instructor name</label><input id="c-instructor" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="c-category">Category</label>
+            <select id="c-category">
+              <option>Web Development</option><option>Data Science</option><option>Design</option><option>Cloud &amp; IT</option>
+            </select></div>
+          <div class="form-group"><label for="c-duration">Duration</label><input id="c-duration" placeholder="e.g. 4 Weeks" required></div>
+        </div>
+        <div class="form-group"><label for="c-desc">Short description</label><input id="c-desc" required maxlength="140"></div>
+        <div class="form-group">
+          <label for="c-lessons">Modules (one per line)</label>
+          <textarea id="c-lessons" rows="6" required placeholder="Module 1: Intro | https://www.youtube.com/watch?v=VIDEO_ID&#10;Module 2: Basics&#10;Module 3: Final project | https://youtu.be/VIDEO_ID"></textarea>
+          <small>Optional: add <b>|</b> and a YouTube link after a module title. Modules without a link show a "Find videos" search button to learners.</small>
+        </div>
+        <button class="btn btn-primary" type="submit">Publish course</button>
+      </form>
+      <div id="msg" class="alert" style="display:none; margin-top:1rem;"></div>
+    </section>
+
+    <section>
+      <h2 class="section-title" style="margin-bottom:1rem;">Courses you published</h2>
+      <div class="grid-3" id="my-courses"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 CertifyPro Learning Platform</span>
+      <div class="footer-links"><a href="courses.html">Courses</a><a href="progress.html">Progress</a></div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const clean = s => s.replace(/[<>]/g, "").trim();
+    document.getElementById("c-instructor").value = getState().user.name;
+
+    function render() {
+      const grid = document.getElementById("my-courses");
+      const mine = getCustomCourses();
+      grid.innerHTML = mine.length ? "" : `<p style="color:var(--muted);">You haven't published a course yet. Fill in the form above to create your first one.</p>`;
+      mine.forEach(c => {
+        const withVideo = (c.videos || []).filter(Boolean).length;
+        const el = document.createElement("article");
+        el.className = "card";
+        el.innerHTML = `
+          <div><span class="card-tag">${c.category}</span><h3>${c.title}</h3>
+          <p>${c.lessons.length} modules · ${withVideo} with video · ${c.duration}</p></div>
+          <div style="display:flex; gap:.5rem;">
+            <a class="btn btn-primary btn-sm" style="flex:1;" href="course-player.html?course=${c.id}">Preview</a>
+            <button class="btn btn-danger btn-sm" data-id="${c.id}">Delete</button>
+          </div>`;
+        grid.appendChild(el);
+      });
+      grid.querySelectorAll("[data-id]").forEach(b => b.onclick = () => {
+        if (!confirm("Delete this course?")) return;
+        saveCustomCourses(getCustomCourses().filter(c => c.id !== b.dataset.id));
+        location.reload();
+      });
+    }
+
+    document.getElementById("course-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const lessons = [], videos = [];
+      document.getElementById("c-lessons").value.split("\n").forEach(line => {
+        const [title, link] = line.split("|");
+        if (title && title.trim()) { lessons.push(clean(title)); videos.push(youtubeId(link)); }
+      });
+      if (lessons.length === 0) return;
+      const list = getCustomCourses();
+      list.push({
+        id: "custom-" + Date.now(),
+        title: clean(document.getElementById("c-title").value),
+        category: document.getElementById("c-category").value,
+        instructor: clean(document.getElementById("c-instructor").value),
+        duration: clean(document.getElementById("c-duration").value),
+        description: clean(document.getElementById("c-desc").value),
+        lessons, videos
+      });
+      saveCustomCourses(list);
+      location.reload();
+    });
+    render();
+  </script>
+</body>
+</html>

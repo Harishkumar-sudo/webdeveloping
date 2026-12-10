@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Guide — CertifyPro</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container navbar">
+      <a href="index.html" class="logo">CertifyPro</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="courses.html">Courses</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="certificates.html">Certificates</a></li>
+        <li><a href="login.html" id="nav-user-link">Sign In</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">Video Learning Guide</h1>
+        <p style="color: var(--muted);">Watch teacher videos or search YouTube for any module.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title" style="font-size:1.2rem; margin-bottom:.75rem;">How to learn from YouTube</h2>
+    <ol class="steps" style="margin-bottom:2rem;">
+      <li>Pick a module below and open its video search or teacher video.</li>
+      <li>Pause every few minutes and write down one key point in your own words.</li>
+      <li>Try the exercise yourself before moving on.</li>
+      <li>Tick the module off in the course player to update your progress.</li>
+    </ol>
+
+    <div class="filter-bar">
+      <select id="cat"><option value="all">All categories</option></select>
+    </div>
+
+    <div id="video-box" class="video-box video-embed" style="display:none;"></div>
+    <div id="list"></div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 CertifyPro Learning Platform</span>
+      <div class="footer-links"><a href="courses.html">Courses</a><a href="progress.html">Progress</a></div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const cat = document.getElementById("cat"), list = document.getElementById("list");
+    [...new Set(COURSES.map(c => c.category))].forEach(c => cat.insertAdjacentHTML("beforeend", `<option>${c}</option>`));
+
+    function play(id) {
+      const box = document.getElementById("video-box");
+      box.style.display = "block";
+      box.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}" title="Lesson video" allowfullscreen></iframe>`;
+      box.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function render() {
+      list.innerHTML = "";
+      COURSES.filter(c => cat.value === "all" || c.category === cat.value).forEach(c => {
+        const card = document.createElement("section");
+        card.className = "card";
+        card.style.marginBottom = "1rem";
+        card.innerHTML = `<div><span class="card-tag">${c.category}</span><h3>${c.title}</h3>
+          <ul class="mod-list">${c.lessons.map((l, i) => {
+            const v = c.videos && c.videos[i];
+            return `<li style="display:flex; gap:.75rem; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+              <span>${l}</span>
+              ${v ? `<button class="btn btn-primary btn-sm" onclick="play('${v}')">▶ Watch</button>`
+                  : `<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${youtubeSearchUrl(c.title + " " + l)}">Search YouTube</a>`}
+            </li>`; }).join("")}</ul></div>`;
+        list.appendChild(card);
+      });
+    }
+    cat.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>

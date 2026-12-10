@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Progress — CertifyPro</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container navbar">
+      <a href="index.html" class="logo">CertifyPro</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="courses.html">Courses</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="certificates.html">Certificates</a></li>
+        <li><a href="login.html" id="nav-user-link">Sign In</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">My Learning Progress</h1>
+        <p style="color: var(--muted);">See where you stand in every course and what to do next.</p>
+      </div>
+      <a href="courses.html" class="btn btn-primary">Find a course</a>
+    </div>
+
+    <section class="stats-grid">
+      <div class="stat-box"><span>Overall completion</span><strong id="s-overall">0%</strong></div>
+      <div class="stat-box"><span>Modules finished</span><strong id="s-modules">0</strong></div>
+      <div class="stat-box"><span>Certificates earned</span><strong id="s-certs">0</strong></div>
+    </section>
+
+    <section class="card" style="margin-bottom:2rem;">
+      <h2 class="section-title" style="margin-bottom:1rem;">Completion by course</h2>
+      <div id="bars"></div>
+    </section>
+
+    <h2 class="section-title" style="margin-bottom:1rem;">Course details</h2>
+    <div class="grid-3" id="details"></div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 CertifyPro Learning Platform</span>
+      <div class="footer-links"><a href="dashboard.html">Dashboard</a><a href="videos.html">Video Guide</a></div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const st = getState();
+    const ids = Object.keys(st.enrollments).filter(id => getCourseById(id));
+    const bars = document.getElementById("bars"), details = document.getElementById("details");
+    let done = 0, total = 0, certs = 0;
+
+    if (!ids.length) {
+      bars.innerHTML = `<p style="color:var(--muted);">No enrolled courses yet. <a href="courses.html" style="color:var(--primary);font-weight:600;">Enroll in your first course</a> to start tracking.</p>`;
+    }
+    ids.forEach(id => {
+      const c = getCourseById(id), e = st.enrollments[id], pct = getProgressPercent(id);
+      done += e.completedLessons.length; total += c.lessons.length; if (e.certificateId) certs++;
+
+      bars.insertAdjacentHTML("beforeend", `
+        <div class="bar-row"><span>${c.title}</span>
+          <div class="bar-track"><div class="bar-fill ${pct === 100 ? "done" : ""}" style="width:${pct}%"></div></div>
+          <strong>${pct}%</strong></div>`);
+
+      const next = c.lessons.findIndex((_, i) => !e.completedLessons.includes(i));
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <div>
+          <h3>${c.title}</h3>
+          ${e.certificateId ? `<span class="badge">Certificate earned</span>` : ""}
+          <ul class="mod-list">${c.lessons.map((l, i) =>
+            `<li class="${e.completedLessons.includes(i) ? "done" : ""}">${e.completedLessons.includes(i) ? "✔" : "○"} ${l}</li>`).join("")}</ul>
+        </div>
+        <a class="btn btn-primary btn-sm" style="margin-top:1rem;" href="course-player.html?course=${id}">
+          ${next === -1 ? "Review course" : "Next: " + c.lessons[next].split(":")[0]}</a>`;
+      details.appendChild(card);
+    });
+
+    document.getElementById("s-overall").textContent = (total ? Math.round(done / total * 100) : 0) + "%";
+    document.getElementById("s-modules").textContent = `${done} / ${total}`;
+    document.getElementById("s-certs").textContent = certs;
+  </script>
+</body>
+</html>
