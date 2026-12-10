@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CertifyPro — Online Certification Platform</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="container navbar">
+      <a href="index.html" class="logo">CertifyPro</a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="courses.html">Courses</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="certificates.html">Certificates</a></li>
+        <li><a href="login.html" id="nav-user-link">Sign In</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Advance Your Career with Verified Online Certifications</h1>
+      <p>Learn job-ready skills from industry experts, track your module progress, and earn shareable certificates.</p>
+      <div class="hero-actions">
+        <a href="courses.html" class="btn btn-primary">Explore Courses</a>
+        <a href="dashboard.html" class="btn btn-outline">Go to Dashboard</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="section-header">
+      <h2 class="section-title">Popular Certification Programs</h2>
+      <a href="courses.html" class="btn btn-outline btn-sm">View All Courses →</a>
+    </div>
+
+    <div class="grid-3" id="featured-courses"></div>
+
+    <section style="margin-top: 3rem;">
+      <h2 class="section-title" style="margin-bottom: 1.25rem;">How It Works</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Choose a Course</h3>
+          <p>Browse our catalog and enroll in a structured certification program tailored to your career goals.</p>
+        </div>
+        <div class="card">
+          <h3>2. Complete Modules</h3>
+          <p>Work through step-by-step lessons at your own pace and track your progress on your dashboard.</p>
+        </div>
+        <div class="card">
+          <h3>3. Claim Your Certificate</h3>
+          <p>Finish all modules to generate an official certificate with a unique verification ID.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 CertifyPro Learning Platform</span>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="courses.html">Courses</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="certificates.html">Verify Certificate</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const state = getState();
+    const container = document.getElementById("featured-courses");
+
+    COURSES.slice(0, 3).forEach(course => {
+      const isEnrolled = Boolean(state.enrollments[course.id]);
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <div>
+          <span class="card-tag">${course.category}</span>
+          <h3>${course.title}</h3>
+          <p>${course.description}</p>
+        </div>
+        <div>
+          <div class="card-meta">Instructor: ${course.instructor} • ${course.duration}</div>
+          <button class="btn ${isEnrolled ? 'btn-outline' : 'btn-primary'}" style="width:100%;" onclick="enrollInCourse('${course.id}')">
+            ${isEnrolled ? 'Continue Learning' : 'Enroll Now'}
+          </button>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  </script>
+</body>
+</html>
